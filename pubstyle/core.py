@@ -24,31 +24,31 @@ def format(fig):
     fig.align_ylabels(fig.axes)
     label_subplots(fig)
     pastel_marker_style(fig)
-    pastel_hist_style(fig) 
+    pastel_hist_style(fig)
     unclipped_markers(fig)
     style_legend(fig)
     style_and_shift_colorbars(fig)
     round_all_ticks(fig)
 
 
-def size(journal,height=60):
+def size(journal, height=60):
     CANONICAL_WIDTHS_MM = {
-        'nature': 89,
-        'nature2': 183,
-        'aps': 86,
-        'aps2': 172,
-        'science': 57,
-        'science2': 121,
-        'science3': 184,
+        "nature": 89,
+        "nature2": 183,
+        "aps": 86,
+        "aps2": 172,
+        "science": 57,
+        "science2": 121,
+        "science3": 184,
     }
 
     # aliases → canonical keys
     aliases = {
-        'nat': 'nature',
-        'nat2': 'nature2',
-        'sci': 'science',
-        'sci2': 'science2',
-        'sci3': 'science3',
+        "nat": "nature",
+        "nat2": "nature2",
+        "sci": "science",
+        "sci2": "science2",
+        "sci3": "science3",
     }
 
     if isinstance(journal, (int, float)):
@@ -56,16 +56,18 @@ def size(journal,height=60):
     else:
         key = str(journal).lower()
         key = aliases.get(key, key)
-        width = CANONICAL_WIDTHS_MM.get(key, CANONICAL_WIDTHS_MM['aps'])
+        width = CANONICAL_WIDTHS_MM.get(key, CANONICAL_WIDTHS_MM["aps"])
 
-    return mm2in(width,height)
+    return mm2in(width, height)
+
 
 def reset_style():
     mpl.rcdefaults()
-    plt.style.use('default')
+    plt.style.use("default")
 
     if getattr(Axes.errorbar, "_pubstyle_patched", False):
         Axes.errorbar = Axes.errorbar._pubstyle_orig
+
 
 def set_publication_style():
     from matplotlib.font_manager import fontManager
@@ -78,26 +80,30 @@ def set_publication_style():
         if p.exists():
             fontManager.addfont(str(p))
 
-    fam = FontProperties(fname=str(reg_path)).get_name() if reg_path.exists() else "sans-serif"
+    fam = (
+        FontProperties(fname=str(reg_path)).get_name()
+        if reg_path.exists()
+        else "sans-serif"
+    )
 
     style_path = pkg_dir / "pubstyle.mplstyle"
     plt.style.use(style_path)
 
     mpl.rcParams["font.family"] = [fam, "sans-serif"]
-    mpl.rcParams["font.sans-serif"] = [fam, "DejaVu Sans"] 
-
+    mpl.rcParams["font.sans-serif"] = [fam, "DejaVu Sans"]
 
     if not getattr(Axes.errorbar, "_pubstyle_patched", False):
         _orig = Axes.errorbar
 
         def _custom(self, *args, **kwargs):
-            kwargs.setdefault("fmt", 'o')
-            kwargs.setdefault("linestyle", 'none')
+            kwargs.setdefault("fmt", "o")
+            kwargs.setdefault("linestyle", "none")
             return _orig(self, *args, **kwargs)
 
         _custom._pubstyle_patched = True
         _custom._pubstyle_orig = _orig
         Axes.errorbar = _custom
+
 
 def style_legend(fig):
 
@@ -121,6 +127,7 @@ def style_legend(fig):
                     cols = h.get_colors()
                     if len(cols) > 0:
                         txt.set_color(cols[0])
+
 
 def rebuild_legends(fig):
     for ax in fig.axes:
@@ -153,28 +160,34 @@ def rebuild_legends(fig):
         # remove and recreate
         old.remove()
         leg = ax.legend(
-            new_handles, new_labels,
-            loc=loc, ncol=ncol, frameon=frameon, title=title,
-            fontsize=fontsize, title_fontsize=title_fs
+            new_handles,
+            new_labels,
+            loc=loc,
+            ncol=ncol,
+            frameon=frameon,
+            title=title,
+            fontsize=fontsize,
+            title_fontsize=title_fs,
         )
 
     fig.canvas.draw_idle()
 
 
 def round_all_ticks(fig):
-    fig.canvas.draw()
+    # fig.canvas.draw()
 
     try:
         from matplotlib._enums import CapStyle
+
         _ROUND_CAP = CapStyle.round
     except Exception:
-        _ROUND_CAP = 'round'
+        _ROUND_CAP = "round"
 
     for ax in fig.axes:
         for sp in ax.spines.values():
             try:
-                sp.set_capstyle('round')
-                sp.set_joinstyle('round')
+                sp.set_capstyle("round")
+                sp.set_joinstyle("round")
             except Exception:
                 pass
         for axis in (ax.xaxis, ax.yaxis):
@@ -182,7 +195,7 @@ def round_all_ticks(fig):
             for t in ticks:
                 for ln in (t.tick1line, t.tick2line):
                     try:
-                        m = ln._marker  
+                        m = ln._marker
                         m._capstyle = _ROUND_CAP
 
                         ln.set_antialiased(True)
@@ -194,7 +207,8 @@ def round_all_ticks(fig):
                 _, _, barlinecols = cont
                 for lc in barlinecols:
                     if isinstance(lc, LineCollection):
-                        lc.set_capstyle('round')
+                        lc.set_capstyle("round")
+
 
 def _iter_colorbars(fig):
     """Yield unique Colorbar objects by following mappable back-refs."""
@@ -206,10 +220,17 @@ def _iter_colorbars(fig):
                 seen.add(id(cb))
                 yield cb
 
-def style_and_shift_colorbars(fig, *, labelpad=1, labelsize=7.5,
-                               tickpad=1.5, ticksize=6.5, shift_frac=0.5,
-                               ticklength=1.1):
-    
+
+def style_and_shift_colorbars(
+    fig,
+    *,
+    labelpad=1,
+    labelsize=7.5,
+    tickpad=1.5,
+    ticksize=6.5,
+    shift_frac=0.5,
+    ticklength=1.1,
+):
     """
     Style colorbars and optionally shift right-side ones closer to their parent.
 
@@ -235,7 +256,6 @@ def style_and_shift_colorbars(fig, *, labelpad=1, labelsize=7.5,
         # positions
         p = cb.mappable.axes.get_position()
         c = cb.ax.get_position()
-
 
         def shift_bbox(c, p, side):
             if side == "right":
@@ -297,33 +317,42 @@ def classify_axes(fig):
     return data_with_cb, data_no_cb, cbar_axes, parent_to_cax
 
 
-
 def mm2in(*tupl):
     inch = 25.4
     if len(tupl) == 1 and isinstance(tupl[0], tuple):
-        return tuple(v/inch for v in tupl[0])
-    return tuple(v/inch for v in tupl)
+        return tuple(v / inch for v in tupl[0])
+    return tuple(v / inch for v in tupl)
+
 
 def get_colors(cmap_name, n):
     cmap = plt.get_cmap(cmap_name)
     if isinstance(cmap, mcolors.ListedColormap) and cmap.N < 256:
         if n <= cmap.N:
             return [cmap(i) for i in range(n)]
-        idx = np.linspace(0, cmap.N-1, n).astype(int)
+        idx = np.linspace(0, cmap.N - 1, n).astype(int)
         return [cmap(i) for i in idx]
     return [cmap(v) for v in np.linspace(0, 1, n)]
 
-def label_subplots(fig, offset=0, pad_pt=(0, 0), upper=False,
-                   top_row_shift=(0, -6.5), ignore_colorbars=True, ignore_twins=True):
+
+def label_subplots(
+    fig,
+    offset=0,
+    pad_pt=(0, 0),
+    upper=False,
+    top_row_shift=(0, -6.5),
+    ignore_colorbars=True,
+    ignore_twins=True,
+):
     fig.canvas.draw()
     r = fig.canvas.get_renderer()
     inv = fig.transFigure.inverted()
     letters = string.ascii_uppercase if upper else string.ascii_lowercase
 
     # resolve bold by family + weight so PDF keeps text editable
-    family = mpl.rcParams['font.family']
-    if isinstance(family, (list, tuple)): family = family[0]
-    bold_fp = FontProperties(family=family, weight='bold')
+    family = mpl.rcParams["font.family"]
+    if isinstance(family, (list, tuple)):
+        family = family[0]
+    bold_fp = FontProperties(family=family, weight="bold")
 
     axes = list(fig.axes)
 
@@ -334,6 +363,7 @@ def label_subplots(fig, offset=0, pad_pt=(0, 0), upper=False,
 
     # keep only the first axes per position group (twinx/twiny share the same bounds)
     if ignore_twins:
+
         def _bbox_key(ax):
             x0, y0, w, h = ax.get_position().bounds
             return tuple(round(v, 6) for v in (x0, y0, w, h))
@@ -351,42 +381,62 @@ def label_subplots(fig, offset=0, pad_pt=(0, 0), upper=False,
     # compute top row from the kept axes only
     top_y = max(ax.get_tightbbox(r).y1 for ax in axes) if axes else 0
 
-    if len(axes)==1:
+    if len(axes) == 1:
         return
-    
-    # place labels
-    for i, ax in enumerate(axes):
-        bbox = ax.get_tightbbox(r)
-        dx_pts, dy_pts = pad_pt
-        if abs(bbox.y1 - top_y) < 10:
-            dx_pts += top_row_shift[0]; dy_pts += top_row_shift[1]
-        dx = dx_pts * fig.dpi / 72.0; dy = dy_pts * fig.dpi / 72.0
-        x_fig, y_fig = inv.transform((bbox.x0 + dx, bbox.y1 + dy))
-        x_fig = max(x_fig, 0); y_fig = max(y_fig, 0)
-        ax.figure.text(x_fig, y_fig, letters[(i + offset) % 26],
-                       transform=fig.transFigure, va='bottom', ha='left',
-                       fontproperties=bold_fp)
 
     # place labels
     for i, ax in enumerate(axes):
         bbox = ax.get_tightbbox(r)
         dx_pts, dy_pts = pad_pt
         if abs(bbox.y1 - top_y) < 10:
-            dx_pts += top_row_shift[0]; dy_pts += top_row_shift[1]
-        dx = dx_pts * fig.dpi / 72.0; dy = dy_pts * fig.dpi / 72.0
+            dx_pts += top_row_shift[0]
+            dy_pts += top_row_shift[1]
+        dx = dx_pts * fig.dpi / 72.0
+        dy = dy_pts * fig.dpi / 72.0
         x_fig, y_fig = inv.transform((bbox.x0 + dx, bbox.y1 + dy))
-        x_fig = max(x_fig, 0); y_fig = max(y_fig, 0)
-        ax.figure.text(x_fig, y_fig, letters[(i + offset) % 26],
-                       transform=fig.transFigure, va='bottom', ha='left',
-                       fontproperties=bold_fp)
+        x_fig = max(x_fig, 0)
+        y_fig = max(y_fig, 0)
+        ax.figure.text(
+            x_fig,
+            y_fig,
+            letters[(i + offset) % 26],
+            transform=fig.transFigure,
+            va="bottom",
+            ha="left",
+            fontproperties=bold_fp,
+        )
+
+    # place labels
+    for i, ax in enumerate(axes):
+        bbox = ax.get_tightbbox(r)
+        dx_pts, dy_pts = pad_pt
+        if abs(bbox.y1 - top_y) < 10:
+            dx_pts += top_row_shift[0]
+            dy_pts += top_row_shift[1]
+        dx = dx_pts * fig.dpi / 72.0
+        dy = dy_pts * fig.dpi / 72.0
+        x_fig, y_fig = inv.transform((bbox.x0 + dx, bbox.y1 + dy))
+        x_fig = max(x_fig, 0)
+        y_fig = max(y_fig, 0)
+        ax.figure.text(
+            x_fig,
+            y_fig,
+            letters[(i + offset) % 26],
+            transform=fig.transFigure,
+            va="bottom",
+            ha="left",
+            fontproperties=bold_fp,
+        )
+
 
 def pastel_marker_style(fig, chroma_scale=1, lightness_boost=33, edge_width=0.5):
     for ax in fig.axes:
         for line in ax.get_lines():
             marker = line.get_marker()
-            if marker in (None, 'None'): continue
+            if marker in (None, "None"):
+                continue
             rgb = np.array(mcolors.to_rgb(line.get_color()))
-            lab = cs.cspace_convert(rgb, 'sRGB1', 'CIELab')
+            lab = cs.cspace_convert(rgb, "sRGB1", "CIELab")
             L, a, b = lab
             C = np.sqrt(a**2 + b**2)
             h = np.degrees(np.arctan2(b, a))
@@ -395,11 +445,12 @@ def pastel_marker_style(fig, chroma_scale=1, lightness_boost=33, edge_width=0.5)
             Cf = C * chroma_scale
             af = Cf * np.cos(np.radians(h))
             bf = Cf * np.sin(np.radians(h))
-            face_rgb = cs.cspace_convert([Lf, af, bf], 'CIELab', 'sRGB1')
+            face_rgb = cs.cspace_convert([Lf, af, bf], "CIELab", "sRGB1")
             face_rgb = np.clip(face_rgb, 0, 1)
             line.set_markerfacecolor(face_rgb)
             line.set_markeredgecolor(edge_rgb)
             line.set_markeredgewidth(edge_width)
+
 
 def pastel_hist_style(fig, chroma_scale=1.0, lightness_boost=33, edge_width=0.8):
     """
@@ -414,7 +465,8 @@ def pastel_hist_style(fig, chroma_scale=1.0, lightness_boost=33, edge_width=0.8)
             ec = a.get_edgecolor() if hasattr(a, "get_edgecolor") else None
             fc = ec
         arr = np.array(fc, dtype=float)
-        if arr.ndim > 1: arr = arr[0]
+        if arr.ndim > 1:
+            arr = arr[0]
         return np.array(arr[:3], dtype=float)
 
     for ax in fig.axes:
@@ -424,7 +476,8 @@ def pastel_hist_style(fig, chroma_scale=1.0, lightness_boost=33, edge_width=0.8)
         # bar / barstacked histograms live in BarContainer.patches
         for cont in getattr(ax, "containers", []):
             ps = getattr(cont, "patches", None)
-            if ps: patches.extend(ps)
+            if ps:
+                patches.extend(ps)
 
         # stepfilled hist adds Polygon patches directly to ax.patches
         for p in ax.patches:
@@ -434,7 +487,7 @@ def pastel_hist_style(fig, chroma_scale=1.0, lightness_boost=33, edge_width=0.8)
                 patches.append(p)
 
         # dedupe
-        if not patches: 
+        if not patches:
             continue
         patches = list(dict.fromkeys(patches))
 
@@ -443,7 +496,7 @@ def pastel_hist_style(fig, chroma_scale=1.0, lightness_boost=33, edge_width=0.8)
             try:
                 rgb = _rgb_from_artist(p)
                 # CIELab lighten + optional chroma scaling
-                L, a, b = cs.cspace_convert(rgb, 'sRGB1', 'CIELab')
+                L, a, b = cs.cspace_convert(rgb, "sRGB1", "CIELab")
                 C = np.hypot(a, b)
                 h = np.degrees(np.arctan2(b, a))
                 edge_rgb = rgb
@@ -451,7 +504,7 @@ def pastel_hist_style(fig, chroma_scale=1.0, lightness_boost=33, edge_width=0.8)
                 Cf = C * chroma_scale
                 af = Cf * np.cos(np.radians(h))
                 bf = Cf * np.sin(np.radians(h))
-                face_rgb = cs.cspace_convert([Lf, af, bf], 'CIELab', 'sRGB1')
+                face_rgb = cs.cspace_convert([Lf, af, bf], "CIELab", "sRGB1")
                 face_rgb = np.clip(face_rgb, 0, 1)
 
                 p.set_facecolor(face_rgb)
@@ -461,14 +514,17 @@ def pastel_hist_style(fig, chroma_scale=1.0, lightness_boost=33, edge_width=0.8)
             except Exception:
                 continue
 
+
 def unclipped_markers(fig, add_margin=False):
     for ax in fig.axes:
         for line in ax.get_lines():
-            if line.get_marker() not in [None, 'None']:
+            if line.get_marker() not in [None, "None"]:
                 line.set_clip_on(False)
 
         has_2d = any(
-            isinstance(obj, (QuadMesh, AxesImage, QuadContourSet, ContourSet, PathCollection))
+            isinstance(
+                obj, (QuadMesh, AxesImage, QuadContourSet, ContourSet, PathCollection)
+            )
             for obj in (ax.collections + ax.images)
         )
 
@@ -477,6 +533,7 @@ def unclipped_markers(fig, add_margin=False):
                 sp.set_zorder(0)
 
         if add_margin:
-            ax.margins(mpl.rcParamsDefault['axes.xmargin'],
-                       mpl.rcParamsDefault['axes.ymargin'])
-            ax.autoscale(enable=True, axis='both', tight=False)
+            ax.margins(
+                mpl.rcParamsDefault["axes.xmargin"], mpl.rcParamsDefault["axes.ymargin"]
+            )
+            ax.autoscale(enable=True, axis="both", tight=False)
